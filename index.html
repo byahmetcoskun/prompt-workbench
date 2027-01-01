@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Prompt Workbench — TR/EN AI Prompt Stüdyosu</title>
+    <meta
+      name="description"
+      content="Değişkenli AI prompt şablonlarını oluşturun, canlı test edin, token tahminini görün ve Markdown veya JSON olarak dışa aktarın."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a href="https://byahmetcoskun.github.io" class="brand" id="brand-home">
+          <span class="brand-badge">{{}}</span>
+          <span>
+            <span class="brand-title">Prompt Workbench</span><br />
+            <span class="brand-sub" id="brand-sub">TR/EN AI Prompt Stüdyosu · byahmetcoskun</span>
+          </span>
+        </a>
+
+        <div class="topbar-controls">
+          <div class="segmented" role="group" aria-label="Language">
+            <button type="button" id="lang-tr" class="seg-btn is-active" data-lang="tr">TR</button>
+            <button type="button" id="lang-en" class="seg-btn" data-lang="en">EN</button>
+          </div>
+          <button type="button" id="theme-btn" class="btn btn-ghost" aria-label="Toggle theme">
+            <span id="theme-label">Koyu Tema</span>
+          </button>
+          <a
+            href="https://github.com/byahmetcoskun/prompt-workbench"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-secondary"
+          >
+            GitHub ↗
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- Sidebar: Prompt Library -->
+      <aside class="panel" aria-label="Prompt Library">
+        <div class="panel-header">
+          <h2 class="panel-label" id="lbl-library">Şablon Kütüphanesi</h2>
+          <button type="button" id="new-prompt-btn" class="btn btn-primary" style="padding: 0.36rem 0.78rem; font-size: 0.78rem;">
+            + <span id="lbl-new">Yeni</span>
+          </button>
+        </div>
+
+        <input
+          type="search"
+          id="library-search"
+          class="search-input"
+          placeholder="Şablon ara..."
+          autocomplete="off"
+        />
+
+        <div id="template-list" class="template-list"></div>
+
+        <div class="actions-row" style="margin-top: 1rem; padding-top: 0.85rem; border-top: 1px solid var(--border);">
+          <button type="button" id="export-json-btn" class="btn btn-ghost" style="width: 100%; justify-content: center;">
+            <span id="lbl-export-json">JSON Kütüphanesi İndir</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Center: Template Editor & Live Variable Form -->
+      <section class="panel" aria-label="Template Editor">
+        <div class="panel-header">
+          <h1 class="panel-label" id="lbl-editor">Şablon Düzenleyici</h1>
+          <div style="display: flex; gap: 0.4rem;">
+            <button type="button" id="duplicate-btn" class="btn btn-ghost" style="font-size: 0.76rem;"></button>
+            <button type="button" id="delete-btn" class="btn btn-ghost" style="font-size: 0.76rem;"></button>
+          </div>
+        </div>
+
+        <div class="editor-meta-row">
+          <div class="field-group">
+            <label for="input-title" class="field-label" id="lbl-title">Başlık</label>
+            <input type="text" id="input-title" class="field-input" />
+          </div>
+          <div class="field-group">
+            <label for="input-category" class="field-label" id="lbl-category">Kategori</label>
+            <select id="input-category" class="field-select">
+              <option value="Engineering">Engineering</option>
+              <option value="Writing">Writing</option>
+              <option value="Analysis">Analysis</option>
+              <option value="Product">Product</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="input-template" class="field-label" id="lbl-template">Prompt Şablonu</label>
+          <textarea id="input-template" class="field-textarea template-textarea"></textarea>
+          <p class="hint-text" id="lbl-var-hint">
+            İpucu: Dinamik alan oluşturmak için <code>{{değişken_adı}}</code> sözdizimini kullanın.
+          </p>
+        </div>
+
+        <div style="padding-top: 0.85rem; border-top: 1px solid var(--border);">
+          <div class="panel-header" style="margin-bottom: 0.75rem;">
+            <h2 class="panel-label" id="lbl-variables">Algılanan Değişkenler</h2>
+            <button type="button" id="clear-vars-btn" class="btn btn-ghost" style="font-size: 0.75rem;"></button>
+          </div>
+          <div id="variables-form" class="vars-grid"></div>
+        </div>
+      </section>
+
+      <!-- Right: Live Compiled Output & Metrics -->
+      <section class="panel preview-panel" aria-label="Compiled Preview">
+        <div class="panel-header">
+          <h2 class="panel-label" id="lbl-preview">Canlı Çıktı</h2>
+          <span id="completion-pill" class="status-pill">0 / 0</span>
+        </div>
+
+        <div class="metrics-strip">
+          <div class="metric-box">
+            <span class="metric-num" id="metric-tokens">0</span>
+            <span class="metric-lbl" id="lbl-tokens">~Token</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-num" id="metric-words">0</span>
+            <span class="metric-lbl" id="lbl-words">Kelime</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-num" id="metric-chars">0</span>
+            <span class="metric-lbl" id="lbl-chars">Karakter</span>
+          </div>
+        </div>
+
+        <div id="compiled-preview" class="compiled-preview" aria-live="polite"></div>
+
+        <div class="actions-row">
+          <button type="button" id="copy-compiled-btn" class="btn btn-primary" style="flex: 1; justify-content: center;">
+            <span id="lbl-copy">Promptu Kopyala</span>
+          </button>
+          <button type="button" id="export-md-btn" class="btn btn-secondary">
+            <span id="lbl-export-md">.md İndir</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>

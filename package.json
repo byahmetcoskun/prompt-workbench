@@ -1,0 +1,12 @@
+{
+  "name": "prompt-workbench",
+  "version": "1.0.0",
+  "description": "Zero-dependency bilingual (TR/EN) AI prompt studio with live {{variable}} detection, token estimation, and JSON/Markdown export.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "keywords": ["ai", "prompt-engineering", "llm", "templates", "bilingual", "turkish"],
+  "author": "Ahmet Coşkun <https://github.com/byahmetcoskun>",
+  "license": "MIT"
+}
